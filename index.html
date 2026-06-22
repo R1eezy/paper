@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>答辩问答推演 · 环保税征管力度研究</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --paper:#f6f3ec;
+    --ink:#1c2a22;
+    --ink-soft:#4a5a4f;
+    --seal:#9c3b2e;
+    --seal-deep:#7a2c22;
+    --ledger:#1f4d3d;
+    --ledger-soft:#e8efe9;
+    --gold:#a4843a;
+    --line:#cdc4ae;
+    --card:#fffdf8;
+    --shadow: 0 1px 0 rgba(28,42,34,0.06);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    background-image:
+      radial-gradient(ellipse at top left, rgba(31,77,61,0.05), transparent 50%),
+      radial-gradient(ellipse at bottom right, rgba(156,59,46,0.04), transparent 50%);
+    color:var(--ink);
+    font-family:'Noto Sans SC', sans-serif;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px 120px;}
+
+  /* ===== HEADER / 档案封面 ===== */
+  header.cover{
+    padding:56px 24px 40px;
+    max-width:920px;
+    margin:0 auto;
+    position:relative;
+  }
+  .file-tag{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:0.12em;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    margin-bottom:28px;
+  }
+  .file-tag .dot{width:6px;height:6px;border-radius:50%;background:var(--seal);}
+  .file-tag .rule{flex:1;height:1px;background:var(--line);}
+
+  h1.title-cn{
+    font-family:'Noto Serif SC', serif;
+    font-weight:900;
+    font-size:clamp(30px, 5vw, 46px);
+    line-height:1.25;
+    margin:0 0 6px;
+    letter-spacing:0.01em;
+  }
+  .title-en{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    color:var(--ink-soft);
+    letter-spacing:0.02em;
+    margin:0 0 28px;
+  }
+  .meta-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:28px;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    padding:16px 0;
+    font-size:13.5px;
+  }
+  .meta-row .item{display:flex; flex-direction:column; gap:3px;}
+  .meta-row .k{color:var(--ink-soft); font-size:11.5px; letter-spacing:0.06em;}
+  .meta-row .v{font-weight:600;}
+
+  .intro-note{
+    margin-top:24px;
+    font-size:14.5px;
+    color:var(--ink-soft);
+    max-width:680px;
+  }
+  .intro-note b{color:var(--ink); font-weight:600;}
+
+  /* ===== 进度条 ===== */
+  .progress-bar{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(246,243,236,0.92);
+    backdrop-filter: blur(6px);
+    border-bottom:1px solid var(--line);
+    padding:10px 24px;
+  }
+  .progress-inner{
+    max-width:920px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .progress-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .progress-track{
+    flex:1;
+    height:5px;
+    background:var(--line);
+    border-radius:3px;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--ledger), var(--gold));
+    width:0%;
+    transition:width 0.4s ease;
+  }
+  .progress-count{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+
+  /* ===== 章节标题 ===== */
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    margin:64px 0 6px;
+  }
+  .section-num{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+    color:var(--seal);
+    font-weight:600;
+  }
+  .section-head h2{
+    font-family:'Noto Serif SC', serif;
+    font-size:24px;
+    font-weight:700;
+    margin:0;
+  }
+  .section-sub{
+    font-size:13.5px;
+    color:var(--ink-soft);
+    margin:0 0 28px;
+    padding-left:0;
+  }
+
+  /* ===== 卡片 / 问答 ===== */
+  .qa-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:3px;
+    margin-bottom:16px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    transition: border-color 0.2s ease;
+  }
+  .qa-card.open{border-color:var(--ledger);}
+
+  .qa-question{
+    display:flex;
+    align-items:flex-start;
+    gap:14px;
+    padding:20px 22px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .qa-question:hover{background:rgba(31,77,61,0.025);}
+
+  .qtag{
+    flex-shrink:0;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    font-weight:600;
+    letter-spacing:0.04em;
+    padding:3px 8px;
+    border-radius:2px;
+    text-transform:uppercase;
+    margin-top:2px;
+    white-space:nowrap;
+  }
+  .qtag.hard{background:#f3e3df; color:var(--seal-deep);}
+  .qtag.core{background:var(--ledger-soft); color:var(--ledger);}
+  .qtag.method{background:#eee6d6; color:var(--gold);}
+
+  .q-text{
+    flex:1;
+    font-weight:600;
+    font-size:15.5px;
+    color:var(--ink);
+  }
+  .chevron{
+    flex-shrink:0;
+    width:18px;height:18px;
+    color:var(--ink-soft);
+    transition:transform 0.25s ease;
+    margin-top:3px;
+  }
+  .qa-card.open .chevron{transform:rotate(180deg); color:var(--ledger);}
+
+  .qa-answer{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height 0.35s ease;
+  }
+  .qa-card.open .qa-answer{max-height:2000px;}
+  .qa-answer-inner{
+    padding:0 22px 24px 22px;
+    border-top:1px dashed var(--line);
+    margin-top:0;
+  }
+  .qa-answer-inner > *:first-child{margin-top:18px;}
+
+  .a-block{margin-bottom:14px;}
+  .a-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.08em;
+    color:var(--gold);
+    text-transform:uppercase;
+    margin-bottom:6px;
+    display:block;
+  }
+  .a-block p{margin:0 0 8px; font-size:14.5px; color:var(--ink);}
+  .a-block ul{margin:6px 0 0; padding-left:20px; font-size:14.5px;}
+  .a-block li{margin-bottom:6px;}
+  .a-block.pitfall{
+    background:#fbf2ef;
+    border-left:3px solid var(--seal);
+    padding:10px 14px;
+    border-radius:0 3px 3px 0;
+  }
+  .a-block.pitfall .a-label{color:var(--seal-deep);}
+  .cite{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    background:var(--ledger-soft);
+    padding:1px 6px;
+    border-radius:2px;
+  }
+
+  /* ===== 自测复选 ===== */
+  .self-check{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin-top:16px;
+    padding:6px 12px;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:20px;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .self-check input{accent-color:var(--ledger);}
+  .qa-card.mastered{border-left:3px solid var(--ledger);}
+
+  /* ===== 速记卡片网格（核心概念） ===== */
+  .term-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(260px,1fr));
+    gap:14px;
+    margin-bottom:8px;
+  }
+  .term-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:18px 18px 16px;
+  }
+  .term-card .tname{
+    font-family:'Noto Serif SC', serif;
+    font-weight:700;
+    font-size:15.5px;
+    color:var(--ledger);
+    margin-bottom:6px;
+  }
+  .term-card .tformula{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12.5px;
+    background:var(--ledger-soft);
+    padding:6px 10px;
+    border-radius:3px;
+    margin-bottom:8px;
+    color:var(--ink);
+    overflow-x:auto;
+    white-space:nowrap;
+  }
+  .term-card p{font-size:13px; color:var(--ink-soft); margin:0;}
+
+  /* ===== 时间线（研究设计要点）===== */
+  .design-strip{
+    display:flex;
+    gap:0;
+    flex-wrap:wrap;
+    border:1px solid var(--line);
+    border-radius:3px;
+    overflow:hidden;
+    background:var(--card);
+  }
+  .design-cell{
+    flex:1 1 220px;
+    padding:18px 20px;
+    border-right:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+  .design-cell:last-child{border-right:none;}
+  .design-cell .dk{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    color:var(--seal);
+    letter-spacing:0.06em;
+    margin-bottom:6px;
+    text-transform:uppercase;
+  }
+  .design-cell .dv{font-weight:600; font-size:14.5px; margin-bottom:4px;}
+  .design-cell .dd{font-size:12.5px; color:var(--ink-soft);}
+
+  /* ===== 雷区清单 ===== */
+  .danger-list{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .danger-item{
+    display:flex;
+    gap:14px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-left:3px solid var(--seal);
+    border-radius:0 3px 3px 0;
+    padding:14px 18px;
+  }
+  .danger-item .dnum{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--seal);
+    font-weight:700;
+    font-size:14px;
+    flex-shrink:0;
+  }
+  .danger-item .dtext strong{display:block; margin-bottom:3px; font-size:14.5px;}
+  .danger-item .dtext span{font-size:13.5px; color:var(--ink-soft);}
+
+  /* ===== 文献速查表 ===== */
+  .lit-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13.5px;
+    background:var(--card);
+    border:1px solid var(--line);
+  }
+  .lit-table th{
+    text-align:left;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.05em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    background:var(--ledger-soft);
+    padding:10px 14px;
+    border-bottom:1px solid var(--line);
+  }
+  .lit-table td{
+    padding:10px 14px;
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+  .lit-table tr:last-child td{border-bottom:none;}
+  .lit-table .src{font-weight:600; white-space:nowrap;}
+  .lit-table .role{color:var(--ink-soft); font-size:12.5px;}
+
+  /* ===== Footer ===== */
+  footer{
+    margin-top:80px;
+    padding-top:24px;
+    border-top:1px solid var(--line);
+    font-size:12.5px;
+    color:var(--ink-soft);
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+
+  @media (max-width:600px){
+    header.cover{padding:36px 18px 28px;}
+    .meta-row{gap:16px;}
+    .section-head{margin:48px 0 6px;}
+    .q-text{font-size:14.5px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar">
+  <div class="progress-inner">
+    <span class="progress-label">自评进度</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-count" id="progressCount">0 / 0</span>
+  </div>
+</div>
+
+<header class="cover">
+  <div class="file-tag"><span class="dot"></span>导师面谈推演 · 中期论文（设计）<span class="rule"></span>2026.06</div>
+  <h1 class="title-cn">环境保护税省际征管力度对<br>重污染企业绿色转型的影响研究</h1>
+  <p class="title-en">The Impact of Environmental Protection Tax Enforcement Intensity Across Provinces on the Green Transformation of Heavily Polluting Enterprises</p>
+  <div class="meta-row">
+    <div class="item"><span class="k">学院 · 专业</span><span class="v">财政与公共管理学院 · 税收学</span></div>
+    <div class="item"><span class="k">作者</span><span class="v">Reeezy</span></div>
+    <div class="item"><span class="k">指导教师</span><span class="v">林老师 讲师</span></div>
+    <div class="item"><span class="k">当前进度</span><span class="v">绪论 + 文献综述（已提交）</span></div>
+  </div>
+  <p class="intro-note">这份页面把论文已写定的内容，转译成导师面谈时<b>最可能被追问</b>的问题。每张卡片点开后包含：<b>怎么答</b>（用你论文里的逻辑组织口头表达）、<b>支撑依据</b>（对应论文段落或文献）、以及<b>常见失分点</b>。点开看答案前，建议先合上电脑，凭记忆口头说一遍——这比读一遍记得牢。</p>
+</header>
+
+<div class="wrap">
+
+  <!-- ============ 速记区：核心概念卡 ============ -->
+  <div class="section-head"><span class="section-num">00</span><h2>开场前 30 秒速记</h2></div>
+  <p class="section-sub">面谈时最容易被问到"这个词到底什么意思"，先把这四个锚点过一遍。</p>
+
+  <div class="term-grid">
+    <div class="term-card">
+      <div class="tname">核心创新点</div>
+      <div class="tformula">研究"政策执行"≠研究"政策本身"</div>
+      <p>现有文献把环保税当一次性政策冲击做 DID，回答"有没有用"；本文构建逐年变化的省级征管力度指标，回答"为什么各省效果不一样"。</p>
+    </div>
+    <div class="term-card">
+      <div class="tname">征管力度代理变量</div>
+      <div class="tformula">征管力度 = 实际税收收入 / 理论应征税额</div>
+      <p>借鉴江轩宇（2013）等对一般税种征管强度的量化思路，首次移植到环保税情境。比值越接近1，征管越到位。</p>
+    </div>
+    <div class="term-card">
+      <div class="tname">研究设计骨架</div>
+      <div class="tformula">2018–2022 A股重污染企业 · 双向固定效应</div>
+      <p>个体+年度固定效应面板模型，辅以滞后核心解释变量、稳健性检验，异质性分析采用保守的探索性表述（非正式H2-H4）。</p>
+    </div>
+    <div class="term-card">
+      <div class="tname">三大理论基础</div>
+      <div class="tformula">外部性理论 · 波特假说 · 定向技术变迁</div>
+      <p>外部性理论解释为何要收税；波特假说解释征管是否反而激励创新；定向技术变迁理论解释规制如何引导技术路径选择。</p>
+    </div>
+  </div>
+
+  <!-- ============ 一、为什么做这个题目 ============ -->
+  <div class="section-head"><span class="section-num">01</span><h2>选题与边际贡献</h2></div>
+  <p class="section-sub">导师大概率先问"你这个题目跟于连超(2021)有什么不一样"，确保能在 10 秒内说清楚。</p>
+
+  <div id="section1"></div>
+
+  <!-- ============ 二、制度背景类 ============ -->
+  <div class="section-head"><span class="section-num">02</span><h2>制度背景的追问</h2></div>
+  <p class="section-sub">"国家定底线、地方可上浮"这句话背后，导师可能会追问具体的制度细节。</p>
+
+  <div id="section2"></div>
+
+  <!-- ============ 三、文献综述类 ============ -->
+  <div class="section-head"><span class="section-num">03</span><h2>文献综述的逻辑追问</h2></div>
+  <p class="section-sub">文献综述最怕被问"你为什么这样分类""这些文献之间到底什么关系"。</p>
+
+  <div id="section3"></div>
+
+  <!-- ============ 四、方法论与潜在质疑 ============ -->
+  <div class="section-head"><span class="section-num">04</span><h2>研究设计 & 方法论质疑</h2></div>
+  <p class="section-sub">这部分还没正式提交，但导师很可能会提前问，借机会理清楚。</p>
+
+  <div id="section4"></div>
+
+  <!-- ============ 研究设计速查条 ============ -->
+  <div class="section-head"><span class="section-num">05</span><h2>研究设计速查条</h2></div>
+  <p class="section-sub">如果导师让你"用一句话说一下你的研究设计"，按这个顺序说。</p>
+
+  <div class="design-strip">
+    <div class="design-cell">
+      <div class="dk">样本</div>
+      <div class="dv">2018–2022</div>
+      <div class="dd">中国A股重污染行业上市公司，面板数据</div>
+    </div>
+    <div class="design-cell">
+      <div class="dk">核心解释变量</div>
+      <div class="dv">省级征管力度</div>
+      <div class="dd">实际税收收入 / 理论应征税额，逐年可变</div>
+    </div>
+    <div class="design-cell">
+      <div class="dk">被解释变量</div>
+      <div class="dv">企业绿色转型</div>
+      <div class="dd">需在下一阶段明确具体衡量方式（如绿色专利）</div>
+    </div>
+    <div class="design-cell">
+      <div class="dk">模型</div>
+      <div class="dv">双向固定效应</div>
+      <div class="dd">个体固定效应 + 年度固定效应 + 企业层面控制变量</div>
+    </div>
+    <div class="design-cell">
+      <div class="dk">稳健性</div>
+      <div class="dv">滞后解释变量</div>
+      <div class="dd">缓解反向因果疑虑，外加常规稳健性检验</div>
+    </div>
+    <div class="design-cell">
+      <div class="dk">边界设定</div>
+      <div class="dv">不做中介、不设IV</div>
+      <div class="dd">机制留在理论分析层面；异质性用探索性语言而非正式分假设</div>
+    </div>
+  </div>
+
+  <!-- ============ 雷区清单 ============ -->
+  <div class="section-head" style="margin-top:64px;"><span class="section-num">06</span><h2>面谈雷区清单</h2></div>
+  <p class="section-sub">这些是论文里已经主动"自爆"的局限，导师如果问到，态度要稳——这些你已经想过了，不是漏洞。</p>
+
+  <div class="danger-list">
+    <div class="danger-item">
+      <span class="dnum">①</span>
+      <div class="dtext">
+        <strong>遗漏变量偏误：其他环境政策同期影响</strong>
+        <span>新《环境保护法》、环保督察、排污权交易、两控区、绿色金融等工具同期作用。论文用控制企业个体+年度固定效应来缓解，但坦率承认无法完全排除——如果这些政策的地区分布恰好和征管力度指标系统相关，估计结果仍可能被混淆。<b>应答策略：直接承认，说明这是论文结论部分会专门讨论的研究局限，不要试图辩解说"完全没问题"。</b></span>
+      </div>
+    </div>
+    <div class="danger-item">
+      <span class="dnum">②</span>
+      <div class="dtext">
+        <strong>代理变量的局限性：比值能否真正代表"征管力度"</strong>
+        <span>"实际税收收入/理论应征税额"本质上是一个间接代理，可能同时受到企业纳税遵从意愿、地方经济结构等因素影响，未必纯粹反映税务机关的执法强度。<b>应答策略：承认这是代理变量的固有局限，但说明这一思路已在江轩宇(2013)、张克中等(2020)等研究中用于一般税种且被验证有效，本文是情境移植而非首创方法。</b></span>
+      </div>
+    </div>
+    <div class="danger-item">
+      <span class="dnum">③</span>
+      <div class="dtext">
+        <strong>为什么不做中介效应分析</strong>
+        <span>"征管—融资约束—创新投入"这条间接路径在文献综述里提到了，但论文决定不做中介检验。<b>应答策略：说明机制分析停留在理论层面是审慎选择——中介效应检验对变量构造和识别要求较高，在样本量和数据可得性未充分验证前，强行做中介容易得出不稳健的结论，留作未来研究方向更负责任。</b></span>
+      </div>
+    </div>
+    <div class="danger-item">
+      <span class="dnum">④</span>
+      <div class="dtext">
+        <strong>异质性分析为何不设正式分假设（H2-H4）</strong>
+        <span><b>应答策略：现有数据条件下，产权性质、地区市场化水平等维度的异质性证据在文献中本身就存在方向相反的结论（如黄依婷等2022 vs Deng et al. 2023），在没有充分把握理论机制前设定正式假设容易显得武断，因此采用探索性、保守的表述方式更稳妥。</b></span>
+      </div>
+    </div>
+    <div class="danger-item">
+      <span class="dnum">⑤</span>
+      <div class="dtext">
+        <strong>"征管能力"与"环保税本身"两类英文文献结论相反，你怎么调和</strong>
+        <span>Ye et al.(2024)、Zhang et al.(2023)发现征管强化（国地税合并/金税三期）抑制绿色创新；Deng et al.(2023)、Tao et al.(2024)发现环保税本身促进绿色创新。<b>应答策略：这正是论文区分"环保税政策"和"征管力度"两个变量、不简单等同的原因——前者通过加重整体税负和流动性压力起作用，后者更直接把污染成本和企业决策挂钩，机制不同，不是矛盾，而是支持了本文"两者需要分开处理"的核心逻辑。</b></span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="wrap">
+  <footer>
+    <span>用于个人复习 · 内容均来自已提交的中期论文文本</span>
+    <span id="footerProgress">已自评掌握 0 项</span>
+  </footer>
+</div>
+
+<script>
+const DATA = {
+  section1: [
+    {
+      tag: "core",
+      q: "你这个题目和于连超等（2021）的研究到底有什么不一样？",
+      how: [
+        "于连超(2021)把2018年环保税改革当作一次全国统一的政策冲击，用DID识别'费改税有没有用'，是一个平均处理效应。",
+        "本文的问题不是'有没有用'，而是'同一部法律，不同省份执行起来效果为什么不一样'——把征管力度做成一个逐年变化的省级指标，直接从执行环节切入。",
+        "一句话总结：他研究的是政策存在与否，我研究的是政策落地的强弱程度。"
+      ],
+      support: "对应绪论第（一）（三）部分；论文原文已明确写出'于连超等(2021)的研究证实了费改税整体上能够促进重污染企业的绿色转型，但其研究设计将2018年这一时间节点作为一次全国统一的政策冲击加以处理，并未进一步追问……'",
+      pitfall: "不要说'我和他们研究的不是一回事'这种模糊表达，要明确说出'平均处理效应 vs 执行强度差异'这对关键词，导师听的就是这个区分是否清晰。"
+    },
+    {
+      tag: "core",
+      q: "为什么选环保税征管力度这个题目，而不是金税四期或者增值税留抵退税？",
+      how: [
+        "三个候选题目里，环保税的优势在于：征收主体从环保部门转移到税务机关这一制度变迁本身提供了一个天然的'执行力度可能存在差异'的切入点。",
+        "金税四期和留抵退税更多是技术系统或财政返还层面的问题，理论故事相对薄弱；环保税征管力度可以直接挂钩外部性理论、波特假说，理论纵深更够。",
+        "另外，国内量化征管力度的方法论（如江轩宇2013）已经在一般税种上验证过，但还没人把这个思路用在环保税上，边际贡献更清楚。"
+      ],
+      support: "对应记忆中三个候选题目的比较过程，以及文献综述（四）部分'本文借鉴这一量化思路，将其移植到环保税的情境下……这是本文区别于以往研究的主要边际贡献'。",
+      pitfall: "别说'因为这个题目比较新颖'这种空话，要落到'理论机制更丰富'和'方法论有现成可借鉴的量化思路'这两个具体理由上。"
+    },
+    {
+      tag: "hard",
+      q: "这个研究的现实意义具体体现在哪里？仅仅是学术贡献吗？",
+      how: [
+        "现实指向很明确：如果某些省份征管偏松，意味着辖区内企业实际税负远低于法定标准，环保税在这些地区可能没有真正发挥约束作用。",
+        "这对生态环境部门和税务部门完善跨区域征管协作、推动执行力度相对均衡化，是有直接参考价值的——不是抽象地说'有政策意义'，而是指向具体的政策协调问题。"
+      ],
+      support: "对应绪论（三）研究问题与研究意义部分原文表述。",
+      pitfall: "避免泛泛而谈'促进绿色发展'，要扣回'执行不均衡'这个具体的政策抓手。"
+    }
+  ],
+
+  section2: [
+    {
+      tag: "method",
+      q: "'国家定底线、地方可上浮'具体是怎么运作的？",
+      how: [
+        "中央统一规定各类污染物适用税额的上下限区间，各省在区间内自主确定具体标准，报国务院备案。",
+        "这是财政联邦制理论里地方政府保留环境标准制定自主权的制度逻辑体现（Oates, 1999），地方分权理论也指出地方间竞争和差异化供给本身可能提高公共品供给效率（Tiebout, 1956）。",
+        "但这个机制统一的只是'税额标准的制定程序'，并不能保证各省税务机关在污染物核实、稽查频次等执行细节上同样到位——这正是论文关注的差异点，标准统一≠执行统一。"
+      ],
+      support: "对应绪论（二）制度背景第一段，引用 Oates(1999)、Tiebout(1956)。",
+      pitfall: "容易把'标准的地区差异'和'执行的地区差异'混为一谈——导师如果问到这一点，一定要强调论文研究的是后者，标准差异不是本文的核心变量。"
+    },
+    {
+      tag: "method",
+      q: "排污费改环保税，征收主体的变化意味着什么？",
+      how: [
+        "排污费时代，征收主体是地方环保部门自己核定与征收，执法刚性普遍不足，加上标准长期偏低，企业违法成本往往低于治污成本。",
+        "环保税法施行后，征收主体改为税务机关，环保部门只负责配合提供污染物监测数据，理论上执法刚性应该提升。",
+        "但'理论上应该提升'不等于'各省都同样提升'——这正是论文要检验的，统一的征收主体转移，不保证各省税务机关执行到位的程度一致。"
+      ],
+      support: "对应绪论（二）第二段。",
+      pitfall: "别说成'环保税完全取代了环保部门的角色'，环保部门仍负责监测数据，只是不再是征收主体。"
+    },
+    {
+      tag: "hard",
+      q: "为什么样本期选2018-2022年，不往后延伸到2023、2024年？",
+      how: [
+        "2018年是环保税法正式施行的起点，是研究的自然起点。",
+        "2018-2022这五年覆盖了制度刚落地到逐步稳定执行的关键窗口，便于观察省际征管力度差异的形成与演变。",
+        "（如果数据可得性是真实原因，建议诚实说明：后续年份数据尚未完全纳入或上市公司财报、CSMAR等数据库尚未完整更新，这是数据获取层面的现实约束，不是设计上的选择。）"
+      ],
+      support: "对应论文摘要表述及实证设计（四）部分。",
+      pitfall: "如果导师追问数据来源细节（CSMAR/CNKI），要提前想清楚理论税收收入数据具体怎么获取、哪一级统计口径，这是最容易被当场问倒的细节。"
+    }
+  ],
+
+  section3: [
+    {
+      tag: "core",
+      q: "文献综述分宏观、微观两个层面，这个分类标准是什么？为什么这样分？",
+      how: [
+        "宏观层面关注的是环保税/排污费制度整体的环境效应（能不能减排）和经济效应（是否牺牲企业竞争力，即波特假说之争）——这是'制度有没有用'的问题。",
+        "微观层面关注的是费改税在不同企业、不同税负分档之间的异质性效果，以及创新质量（实质性vs策略性创新）——这是'对谁有用、有什么样的用'的问题。",
+        "这个分类对应了文献从'平均效应'到'结构性差异'的递进逻辑，也呼应了本文最终想做的——把'差异'进一步细化到'征管执行强度'这一具体维度上。"
+      ],
+      support: "对应文献综述（一）标题及内部逻辑。",
+      pitfall: "如果只说'分成大的和小的两个角度'会显得没有想清楚，要点出'平均效应→结构性异质性'这条逐渐聚焦的逻辑线。"
+    },
+    {
+      tag: "hard",
+      q: "国内外文献对'征管强化能否促进绿色创新'存在矛盾结论，这个矛盾你是怎么发现、怎么解释的？",
+      how: [
+        "矛盾恰好出现在两类不同的处理变量之间：一类是以征管能力提升作为处理变量（国地税合并、金税三期），发现征管强化反而抑制绿色创新（Ye et al. 2024; Zhang et al. 2023），因为加重了企业整体税负和流动性约束；",
+        "另一类是以环保税本身作为处理变量，发现环保税促进绿色创新（Deng et al. 2023; Tao et al. 2024），因为更直接把污染成本和企业决策挂钩。",
+        "这个发现直接支撑了本文的核心设计选择：必须把'环保税政策'和'征管力度'分开处理，不能简单等同，否则会把两种性质不同的机制混在一起。"
+      ],
+      support: "对应文献综述（一）2小节最后一段，引用Ye et al.(2024)、Zhang et al.(2023)、Deng et al.(2023)、Tao et al.(2024)。",
+      pitfall: "这是论文里最精巧的一处文献梳理，一定要能脱稿讲清楚，这是导师最可能深挖的点，因为它直接论证了你的研究设计的必要性。"
+    },
+    {
+      tag: "method",
+      q: "外国文献（PLOS ONE等）的质量怎么样？你怎么看待引用这些期刊？",
+      how: [
+        "PLOS ONE属于开放获取期刊，覆盖学科广，同行评审质量因稿件而异，相比JPE、AER这类顶刊确实层级不同。",
+        "但这几篇（Deng et al. 2023; He and Wang 2023; Tao et al. 2024）都是聚焦中国环保税情境的实证研究，提供的是国际视角下对同一中国政策的独立验证，具有补充国内中文文献的价值，尤其是在'征管能力'与'环保税本身'这一矛盾结论的呈现上起到了关键作用。",
+        "如果导师质疑期刊层级，可以补充说明：论文同时大量引用了Journal of Public Economics、Journal of Political Economy、Journal of Economic Literature等经典理论期刊作为理论基础（Pigou, Coase, Allingham & Sandmo等），实证类的国际文献定位是补充而非替代国内顶刊证据。"
+      ],
+      support: "参考文献列表中Pigou(1920)、Coase(1960)、Allingham & Sandmo(1972)等理论文献与Deng et al.(2023)等实证文献的搭配。",
+      pitfall: "不要回避期刊层级问题，主动承认层级差异，但要讲清楚'为什么仍然有价值'，这比辩解'其实很厉害'更让导师放心。"
+    },
+    {
+      tag: "core",
+      q: "外文文献占比要求达到三分之一以上，这些文献是怎么找到、怎么筛选进来的？",
+      how: [
+        "分两类：一类是经典理论奠基文献，比如Pigou的庇古税理论、Coase的产权理论、Oates和Tiebout的财政联邦制/地方分权理论、Allingham & Sandmo的税收遵从模型，这些是支撑理论分析框架的基础；",
+        "另一类是近年聚焦中国环保税或征管能力的英文实证研究，比如Deng et al.、Tao et al.、Ye et al.、Zhang et al.，这些提供了与中文文献形成对话甚至构成矛盾张力的素材。",
+        "筛选标准是'是否能在理论或实证逻辑上构成本文论证链条的一环'，不是简单凑数。"
+      ],
+      support: "参考文献列表第28-41条英文文献。",
+      pitfall: "如果说不清楚某篇文献具体讲了什么，会显得是为了凑外文文献比例硬塞进来的，所以这部分文献的核心论点务必能脱口而出。"
+    }
+  ],
+
+  section4: [
+    {
+      tag: "hard",
+      q: "你的核心解释变量——征管力度指标——具体怎么构造？数据从哪来？",
+      how: [
+        "构造思路是'实际税收收入 / 理论应征税额'，比值越接近1代表征管越到位、越低代表征管偏松（存在征管缺口）。",
+        "这一思路借鉴了江轩宇（2013）、田彬彬等（2020）、范子英和田彬彬（2013）对企业所得税、增值税等一般税种征管强度的量化方法，本文将其移植到环保税情境。",
+        "理论应征税额需要根据各省污染物排放量和该省适用的法定税额标准估算，实际税收收入则来自税务/统计年报。这是论文接下来要重点细化的部分。"
+      ],
+      support: "对应文献综述（四）末段，及绪论（四）研究方法部分。",
+      pitfall: "这是目前阶段最薄弱、最可能被深挖的环节——如果具体数据来源和估算公式还没有完全敲定，要诚实说明'目前在构建阶段，计划参考XX方法'，不要现场编造一个听起来合理但禁不起推敲的公式。"
+    },
+    {
+      tag: "hard",
+      q: "这个代理变量会不会和地方经济发展水平、产业结构混在一起，导致内生性问题？",
+      how: [
+        "确实存在这个风险：经济发达地区可能既有更强的征管能力，也同时有更完善的产业结构和更强的企业创新基础，这会造成混淆。",
+        "论文目前的应对方式是控制企业层面特征加上双向固定效应，缓解部分混淆，但不打算使用工具变量法强行处理内生性——因为找到一个只影响征管力度、不直接影响绿色转型的工具变量本身难度很大，与其牵强使用一个站不住脚的IV，不如诚实呈现现有设计的局限。",
+        "滞后核心解释变量的稳健性检验也有助于缓解'绿色转型反向影响征管力度'这一反向因果的担忧。"
+      ],
+      support: "对应'无IV承诺'和'滞后核心解释变量'的既定设计决策。",
+      pitfall: "导师很可能追问'那你打算怎么解决内生性'，回答要体现出'承认局限+给出当前可行方案+不过度承诺'的态度，而不是说'后面再想办法'这种敷衍回应。"
+    },
+    {
+      tag: "method",
+      q: "企业绿色转型这个被解释变量，你打算怎么衡量？",
+      how: [
+        "文献中常见的代理指标包括绿色专利数量/质量（参考李青原和肖泽华，2020）、环保投资强度（参考田利辉等，2022）。",
+        "需要注意黎文靖和郑曼妮（2016）提出的'策略性创新vs实质性创新'区分——单纯用专利申请数量容易高估真实的绿色转型程度，因为企业可能只是为了迎合政策导向而'灌水'专利数量。",
+        "下一阶段计划：优先考虑区分绿色发明专利与绿色实用新型专利，或结合环保投资数据交叉验证，避免单一指标的局限。"
+      ],
+      support: "对应文献综述（一）2小节，引用李青原和肖泽华(2020)、黎文靖和郑曼妮(2016)。",
+      pitfall: "这是论文目前还没有明确写定的部分，回答时要体现'已经意识到衡量方式的陷阱'，这比给出一个简单粗暴的答案更让导师认可。"
+    },
+    {
+      tag: "core",
+      q: "为什么异质性分析不设正式的H2、H3、H4，而是用'探索性'的语言？",
+      how: [
+        "现有文献在产权性质、地区市场化水平这些常见异质性维度上的结论本身就存在矛盾（比如黄依婷等2022发现费改税的创新效应只在非国有企业显著，但姚鹏等2023在水资源费改税中发现国企和高融资约束企业的政策效应更显著）。",
+        "在这种文献证据本身打架的情况下，如果论文还没有充分的理论依据支撑某个方向，强行设定正式分假设会显得武断、缺乏依据。",
+        "保守处理是更负责任的做法：先做探索性的异质性分析，根据数据结果再决定后续是否值得展开为正式假设。"
+      ],
+      support: "对应既定决策记录：'保守的探索性语言用于异质性而非正式分假设H2–H4'。",
+      pitfall: "不要把这个决策说成'怕麻烦'或'时间不够'，要讲成'基于文献证据矛盆的审慎选择'，这是方法论上更严谨的表态。"
+    }
+  ]
+};
+
+function tagLabel(t){
+  if(t==="hard") return "深挖区";
+  if(t==="core") return "核心";
+  if(t==="method") return "方法论";
+  return t;
+}
+
+function renderSection(containerId, items){
+  const container = document.getElementById(containerId);
+  items.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'qa-card';
+    card.dataset.id = containerId + '-' + idx;
+
+    const howList = item.how.map(h => `<li>${h}</li>`).join('');
+
+    card.innerHTML = `
+      <div class="qa-question">
+        <span class="qtag ${item.tag}">${tagLabel(item.tag)}</span>
+        <span class="q-text">${item.q}</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="qa-answer">
+        <div class="qa-answer-inner">
+          <div class="a-block">
+            <span class="a-label">怎么答</span>
+            <ul>${howList}</ul>
+          </div>
+          <div class="a-block">
+            <span class="a-label">论文依据</span>
+            <p><span class="cite">原文支撑</span> ${item.support}</p>
+          </div>
+          <div class="a-block pitfall">
+            <span class="a-label">常见失分点</span>
+            <p>${item.pitfall}</p>
+          </div>
+          <label class="self-check">
+            <input type="checkbox" class="mastery-check" data-id="${card.dataset.id}">
+            已经能脱稿说清楚这一题
+          </label>
+        </div>
+      </div>
+    `;
+
+    const qHead = card.querySelector('.qa-question');
+    qHead.addEventListener('click', () => {
+      card.classList.toggle('open');
+    });
+
+    container.appendChild(card);
+  });
+}
+
+renderSection('section1', DATA.section1);
+renderSection('section2', DATA.section2);
+renderSection('section3', DATA.section3);
+renderSection('section4', DATA.section4);
+
+// 进度追踪
+function updateProgress(){
+  const all = document.querySelectorAll('.mastery-check');
+  const checked = document.querySelectorAll('.mastery-check:checked');
+  const total = all.length;
+  const done = checked.length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressCount').textContent = `${done} / ${total}`;
+  document.getElementById('footerProgress').textContent = `已自评掌握 ${done} 项`;
+
+  all.forEach(chk => {
+    const card = chk.closest('.qa-card');
+    if(chk.checked){ card.classList.add('mastered'); }
+    else { card.classList.remove('mastered'); }
+  });
+}
+
+document.addEventListener('change', (e) => {
+  if(e.target.classList.contains('mastery-check')){
+    e.stopPropagation();
+    updateProgress();
+  }
+});
+
+document.addEventListener('click', (e) => {
+  if(e.target.classList.contains('mastery-check')){
+    e.stopPropagation();
+  }
+});
+
+updateProgress();
+</script>
+
+</body>
+</html>
